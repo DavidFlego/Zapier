@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Zapier Guide — AI Learning Series #08</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,500;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     The Zapier Guide — Guide #08
+     Aesthetic: "automation receipt" / stamped ticket
+     Fonts: Sora + Source Serif 4 + JetBrains Mono
+     ============================================================ */
+
+  :root {
+    --bg:        #FAF8F2;
+    --bg-soft:   #F4EFE3;
+    --surface:   #FFFFFF;
+    --surface-2: #FBF6EA;
+    --ink:       #0E1320;
+    --ink-2:     #2A3144;
+    --muted:     #5B6478;
+    --line:      #E6DECD;
+    --line-soft: #EFE7D3;
+    --orange:    #FF4A1C;   /* primary Zapier-flavored accent */
+    --orange-2:  #FFE4D7;
+    --blue:      #2148C0;   /* secondary contrast */
+    --blue-2:    #DDE5FB;
+    --mint:      #1FAE7A;
+    --mint-2:    #D5F2E5;
+    --amber:     #C28200;
+    --shadow:    0 1px 0 rgba(14,19,32,0.04), 0 8px 24px -12px rgba(14,19,32,0.10);
+    --radius:    14px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* faint paper texture via gradient */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(255,74,28,0.05), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(33,72,192,0.04), transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  h1, h2, h3, h4, h5, .label, .pill, .tab-btn, .badge, .kicker, .sub-tab-btn, .step-badge {
+    font-family: 'Sora', sans-serif;
+    letter-spacing: -0.005em;
+  }
+  code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+
+  a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  a:hover { color: var(--orange); }
+
+  /* ============== Top sticky nav ============== */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .topbar-inner {
+    max-width: 1180px; margin: 0 auto;
+    padding: 14px 28px 0;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Sora', sans-serif;
+  }
+  .brand-mark {
+    width: 38px; height: 38px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 10px;
+    display: grid; place-items: center;
+    font-weight: 700;
+    position: relative;
+    overflow: hidden;
+  }
+  .brand-mark svg { width: 22px; height: 22px; }
+  .brand-text { line-height: 1.1; }
+  .brand-text .series {
+    font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .brand-text .title {
+    font-size: 18px; font-weight: 700; color: var(--ink);
+  }
+  .brand-text .title em { font-style: italic; font-weight: 500; color: var(--orange); }
+
+  .tabs {
+    display: flex; gap: 4px;
+    overflow-x: auto;
+    border-top: 1px dashed var(--line);
+    padding-top: 8px;
+  }
+  .tab-btn {
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    padding: 12px 14px 14px;
+    margin-bottom: -1px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active {
+    color: var(--ink);
+    border-bottom-color: var(--orange);
+  }
+  .tab-btn .num {
+    color: var(--orange);
+    font-weight: 600;
+    margin-right: 6px;
+  }
+
+  /* ============== Layout containers ============== */
+  main {
+    position: relative; z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 28px 80px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fade 0.25s ease; }
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 14px;
+  }
+  .kicker::before {
+    content: ""; width: 22px; height: 1px;
+    background: var(--orange);
+  }
+  h1.page-title {
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 18px;
+  }
+  h1.page-title em {
+    font-style: italic;
+    font-weight: 400;
+    font-family: 'Source Serif 4', serif;
+    color: var(--orange);
+  }
+  .lede {
+    font-size: 20px;
+    color: var(--ink-2);
+    max-width: 760px;
+    margin: 0 0 36px;
+  }
+  h2 {
+    font-size: 28px;
+    margin: 48px 0 14px;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+  }
+  h2 .ord {
+    color: var(--orange);
+    font-weight: 500;
+    margin-right: 10px;
+    font-size: 18px;
+    vertical-align: 8px;
+  }
+  h3 {
+    font-size: 19px;
+    margin: 28px 0 10px;
+    font-weight: 600;
+  }
+  p { margin: 0 0 14px; }
+
+  /* ============== Cards & callouts ============== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 28px;
+    box-shadow: var(--shadow);
+    margin: 0 0 20px;
+  }
+  .card.tinted {
+    background: var(--surface-2);
+    border-color: var(--line-soft);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 800px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--blue-2);
+    color: var(--blue);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .pill.orange { background: var(--orange-2); color: var(--orange); }
+  .pill.mint   { background: var(--mint-2);   color: var(--mint); }
+  .pill.muted  { background: #ECE6D3;         color: var(--muted); }
+
+  .callout {
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--orange);
+    background: var(--surface);
+    padding: 18px 22px;
+    border-radius: 8px;
+    margin: 16px 0;
+  }
+  .callout.blue  { border-left-color: var(--blue); }
+  .callout.mint  { border-left-color: var(--mint); }
+  .callout.amber { border-left-color: var(--amber); }
+  .callout strong { font-family: 'Sora', sans-serif; font-weight: 600; }
+
+  /* ============== Code blocks ============== */
+  pre {
+    background: var(--ink);
+    color: #ECEEF5;
+    padding: 18px 20px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 14px 0;
+    box-shadow: 0 6px 20px -10px rgba(14,19,32,0.4);
+  }
+  pre .c { color: #8C97B6; font-style: italic; }     /* comment */
+  pre .k { color: #FF9C75; }                          /* keyword */
+  pre .s { color: #B6E7AE; }                          /* string */
+  pre .n { color: #F5D17C; }                          /* number */
+  code:not(pre code) {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  /* ============== Step / workflow chain ============== */
+  .chain {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin: 18px 0 6px;
+  }
+  .chain-step {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 18px;
+    position: relative;
+    padding: 14px 0;
+  }
+  .chain-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 27px; top: 60px; bottom: -8px;
+    border-left: 2px dotted var(--line);
+  }
+  .step-badge {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: grid; place-items: center;
+    font-weight: 600;
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    font-size: 14px;
+    line-height: 1;
+  }
+  .step-badge.orange { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .step-badge.blue   { background: var(--blue);   color: #fff; border-color: var(--blue); }
+  .step-badge.mint   { background: var(--mint);   color: #fff; border-color: var(--mint); }
+  .step-badge.ink    { background: var(--ink);    color: var(--bg); border-color: var(--ink); }
+  .chain-body h4 {
+    font-family: 'Sora', sans-serif;
+    margin: 4px 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .chain-body .meta {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+  .chain-body p { margin: 4px 0 0; color: var(--ink-2); }
+
+  /* ============== Tables ============== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 24px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th, td {
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+  th {
+    background: var(--surface-2);
+    font-family: 'Sora', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-2);
+  }
+  tr:last-child td { border-bottom: none; }
+  td .price {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    color: var(--orange);
+    font-size: 17px;
+  }
+
+  /* ============== Sub-tabs ============== */
+  .sub-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    margin: 16px 0 22px;
+    overflow-x: auto;
+  }
+  .sub-tab-btn {
+    flex: 1 1 auto;
+    background: transparent;
+    border: none;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .sub-tab-btn:hover { color: var(--ink); }
+  .sub-tab-btn.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .sub-panel { display: none; }
+  .sub-panel.active { display: block; }
+
+  /* ============== Accordion (A-Z) ============== */
+  .az-wrap { margin: 18px 0 0; }
+  .az-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .az-head {
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px 22px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+  }
+  .az-head:hover { background: var(--surface-2); }
+  .az-letter {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: var(--bg);
+    display: grid; place-items: center;
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .az-item.open .az-letter {
+    background: var(--orange);
+    color: #fff;
+  }
+  .az-title {
+    flex: 1;
+    font-family: 'Sora', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .az-title .sub {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 2px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .az-caret {
+    width: 22px; height: 22px;
+    color: var(--muted);
+    transition: transform 0.2s ease;
+  }
+  .az-item.open .az-caret { transform: rotate(90deg); color: var(--orange); }
+  .az-body {
+    display: none;
+    padding: 4px 22px 24px 76px;
+    border-top: 1px dashed var(--line);
+  }
+  .az-item.open .az-body { display: block; }
+
+  /* ============== Footer ============== */
+  footer {
+    border-top: 1px solid var(--line);
+    margin-top: 60px;
+    padding: 30px 0;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    font-family: 'Sora', sans-serif;
+    letter-spacing: 0.05em;
+  }
+
+  /* ============== Receipt / hero element ============== */
+  .receipt {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px 28px;
+    box-shadow: var(--shadow);
+    margin: 24px 0 8px;
+    position: relative;
+  }
+  .receipt::before, .receipt::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    height: 14px;
+    background:
+      radial-gradient(circle at 7px 7px, var(--bg) 6px, transparent 7px) 0 0/14px 14px repeat-x;
+  }
+  .receipt::before { top: -1px; }
+  .receipt::after  { bottom: -1px; transform: rotate(180deg); }
+  .receipt h3 { margin-top: 0; }
+  .receipt .ticket-row {
+    display: flex; justify-content: space-between;
+    border-bottom: 1px dashed var(--line);
+    padding: 8px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+  }
+  .receipt .ticket-row:last-child {
+    border-bottom: none;
+    border-top: 2px solid var(--ink);
+    margin-top: 6px;
+    padding-top: 14px;
+    font-weight: 600;
+  }
+  .receipt .ticket-row .lbl { color: var(--muted); }
+  .receipt .ticket-row .val { color: var(--ink); }
+
+  ul.tight, ol.tight { padding-left: 20px; margin: 6px 0 14px; }
+  ul.tight li, ol.tight li { margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="series">AI Learning Series · Guide 08</div>
+        <div class="title">The <em>Zapier</em> Guide</div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview"><span class="num">01</span>Overview</button>
+      <button class="tab-btn"        data-tab="concepts"><span class="num">02</span>Core Concepts</button>
+      <button class="tab-btn"        data-tab="ai"      ><span class="num">03</span>AI Features</button>
+      <button class="tab-btn"        data-tab="build"   ><span class="num">04</span>Build a Zap</button>
+      <button class="tab-btn"        data-tab="example" ><span class="num">05</span>A–Z Example</button>
+      <button class="tab-btn"        data-tab="pricing" ><span class="num">06</span>Pricing &amp; Tasks</button>
+      <button class="tab-btn"        data-tab="compare" ><span class="num">07</span>vs Alternatives</button>
+      <button class="tab-btn"        data-tab="best"    ><span class="num">08</span>Best Practices</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================
+     TAB 1 — OVERVIEW
+     ============================================================ -->
+<section class="tab-panel active" id="tab-overview">
+  <div class="kicker">What is Zapier</div>
+  <h1 class="page-title">Glue for the internet — <em>without writing code</em>.</h1>
+  <p class="lede">
+    Zapier is a workflow automation platform that connects the apps you already use — Gmail, Slack, Notion, Stripe, Google Sheets, HubSpot, and 9,000+ others — so they can pass information to each other and do work on your behalf. You describe what should happen ("when X, do Y") and Zapier runs it forever in the background.
+  </p>
+
+  <div class="grid-2">
+    <div class="card">
+      <span class="pill orange">Who it's for</span>
+      <h3>Operators, founders &amp; non-developers</h3>
+      <p>If you copy data between tools, send the same kinds of emails, or wish two SaaS products talked to each other, Zapier is built for you. No code, no servers, no cron jobs — just an editor that walks you through the connection.</p>
+    </div>
+    <div class="card">
+      <span class="pill">Who it's not for</span>
+      <h3>Engineers needing self-hosting or fine control</h3>
+      <p>Zapier is cloud-only. Your data passes through their servers. If you need to host the automation engine yourself, run heavy logic per step, or process millions of events cheaply, look at <strong>n8n</strong> (open-source) or <strong>Make</strong> (per-operation pricing).</p>
+    </div>
+  </div>
+
+  <h2><span class="ord">01.</span>The one-sentence mental model</h2>
+  <div class="callout blue">
+    <strong>A Zap is an "if this, then that" recipe, but with up to 100 steps and 9,000+ apps.</strong> Something happens in one app (a <em>trigger</em>), and Zapier performs one or more things in other apps (<em>actions</em>) — every time, automatically, without you watching.
+  </div>
+
+  <h2><span class="ord">02.</span>What a Zap looks like</h2>
+  <p>Here's the simplest useful Zap — turning every new Typeform submission into a row in a Google Sheet, plus a Slack notification. Each rounded box is a step.</p>
+
+  <div class="chain">
+    <div class="chain-step">
+      <div class="step-badge orange">⚡</div>
+      <div class="chain-body">
+        <div class="meta">Trigger · Typeform</div>
+        <h4>New form response received</h4>
+        <p>Zapier listens to your Typeform account. The moment someone submits the form, this step fires.</p>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="step-badge blue">2</div>
+      <div class="chain-body">
+        <div class="meta">Action · Google Sheets</div>
+        <h4>Append a new row with the submission data</h4>
+        <p>Name, email, message, and timestamp get mapped into specific columns. The user picks which form field maps to which column.</p>
+      </div>
+    </div>
+    <div class="chain-step">
+      <div class="step-badge mint">3</div>
+      <div class="chain-body">
+        <div class="meta">Action · Slack</div>
+        <h4>Send a message to #leads</h4>
+        <p>Includes the submitter's name and email. Now the sales team sees it in seconds instead of someone checking the form every morning.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2><span class="ord">03.</span>Why this exists</h2>
+  <p>Before tools like Zapier, connecting two SaaS apps meant either (a) hoping one had a native integration with the other, or (b) writing a script that called both APIs, hosting that script somewhere, and maintaining it. Zapier removes <em>all</em> of that. It's worth using when:</p>
+  <ul class="tight">
+    <li>The same manual handoff happens more than a few times a week (copy/pasting, status updates, notifications).</li>
+    <li>The total time saved &gt; cost of the plan tier you need.</li>
+    <li>You don't need millisecond latency or high-volume processing — Zapier polls many triggers every 1–15 minutes depending on your plan.</li>
+  </ul>
+
+  <div class="callout amber">
+    <strong>Honest limitation:</strong> Zapier charges per <em>task</em> — each successful action step uses one task. A 5-step Zap that runs 1,000 times uses 4,000 tasks (the trigger doesn't count). Costs can grow surprisingly fast if you don't filter early. We'll cover this in <em>Pricing &amp; Tasks</em>.
+  </div>
+
+  <h2><span class="ord">04.</span>What's in this guide</h2>
+  <div class="grid-3">
+    <div class="card tinted">
+      <span class="pill muted">02</span>
+      <h3>Core Concepts</h3>
+      <p>Triggers, actions, multi-step Zaps, filters, paths, formatter, delay, schedule.</p>
+    </div>
+    <div class="card tinted">
+      <span class="pill muted">03</span>
+      <h3>AI Features</h3>
+      <p>Agents, Copilot, Tables, Interfaces, Canvas, Chatbots — Zapier's full AI stack.</p>
+    </div>
+    <div class="card tinted">
+      <span class="pill muted">04</span>
+      <h3>Build a Zap</h3>
+      <p>The actual editor walkthrough: plan → configure → test → ship.</p>
+    </div>
+    <div class="card tinted">
+      <span class="pill muted">05</span>
+      <h3>A–Z Example</h3>
+      <p>Build "Mira's Bakehouse" — order intake, fulfilment, and a happy-customer loop, end to end.</p>
+    </div>
+    <div class="card tinted">
+      <span class="pill muted">06</span>
+      <h3>Pricing &amp; Tasks</h3>
+      <p>What a task is, every current tier, and how to keep your bill predictable.</p>
+    </div>
+    <div class="card tinted">
+      <span class="pill muted">07</span>
+      <h3>vs Alternatives</h3>
+      <p>When Zapier beats Make, n8n, and Power Automate — and when it doesn't.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     TAB 2 — CORE CONCEPTS
+     ============================================================ -->
+<section class="tab-panel" id="tab-concepts">
+  <div class="kicker">Tab 02</div>
+  <h1 class="page-title">The <em>seven words</em> you need to know.</h1>
+  <p class="lede">Every Zap, no matter how complex, is built from a small set of primitives. Learn these and you can read or build any automation.</p>
+
+  <div class="sub-tabs" role="tablist">
+    <button class="sub-tab-btn active" data-sub="concepts-1">Trigger &amp; Action</button>
+    <button class="sub-tab-btn"        data-sub="concepts-2">Multi-step Zaps</button>
+    <button class="sub-tab-btn"        data-sub="concepts-3">Filters &amp; Paths</button>
+    <button class="sub-tab-btn"        data-sub="concepts-4">Utility steps</button>
+    <button class="sub-tab-btn"        data-sub="concepts-5">Webhooks &amp; Code</button>
+  </div>
+
+  <!-- Sub 1 -->
+  <div class="sub-panel active" id="sub-concepts-1">
+    <h2><span class="ord">→</span>Trigger</h2>
+    <p>The event that starts a Zap. Every Zap has exactly one trigger. Examples:</p>
+    <ul class="tight">
+      <li><strong>New email in Gmail</strong> matching a label.</li>
+      <li><strong>New row in a Google Sheet</strong>.</li>
+      <li><strong>Stripe payment succeeded</strong>.</li>
+      <li><strong>Schedule</strong> — "every weekday at 9 AM" (Zapier's built-in Schedule app).</li>
+    </ul>
+    <p>Triggers are either <strong>instant</strong> (the app pushes Zapier the moment it happens, via webhook) or <strong>polling</strong> (Zapier checks the app every 1–15 minutes depending on your plan). Instant triggers are faster but not every app supports them.</p>
+
+    <h2><span class="ord">→</span>Action</h2>
+    <p>Something Zapier <em>does</em> in another app after the trigger fires. A Zap can have many actions. Examples:</p>
+    <ul class="tight">
+      <li>Create a Notion page.</li>
+      <li>Send a Slack DM.</li>
+      <li>Charge a Stripe customer.</li>
+      <li>Generate an OpenAI completion (yes — LLM calls are just actions).</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Key rule:</strong> Trigger = event, Action = effect. A Zap that does <em>nothing</em> external is impossible — there must be at least one action.
+    </div>
+  </div>
+
+  <!-- Sub 2 -->
+  <div class="sub-panel" id="sub-concepts-2">
+    <h2><span class="ord">→</span>Multi-step Zaps</h2>
+    <p>A multi-step Zap is one trigger followed by 2 or more actions. Each step can reference data from the trigger <em>and</em> from any earlier step. This is where Zapier becomes powerful — most real automations are 4–12 steps.</p>
+
+    <p>Example: when a Stripe payment succeeds (trigger), use the customer's email to (1) look up their record in HubSpot, (2) tag them as "paid", (3) send a thank-you email, (4) post in Slack, and (5) add them to a Notion CRM. That's a 5-action Zap.</p>
+
+    <pre><span class="c"># Conceptual shape of a multi-step Zap</span>
+<span class="k">trigger</span>: Stripe → charge.succeeded
+<span class="k">action 1</span>: HubSpot → Find Contact by email
+<span class="k">action 2</span>: HubSpot → Update tag = <span class="s">"paid"</span>
+<span class="k">action 3</span>: Gmail   → Send templated thank-you
+<span class="k">action 4</span>: Slack   → Post to #revenue
+<span class="k">action 5</span>: Notion  → Create row in CRM database</pre>
+
+    <p>Multi-step Zaps require any paid plan. The free plan is limited to 5 single-step Zaps.</p>
+  </div>
+
+  <!-- Sub 3 -->
+  <div class="sub-panel" id="sub-concepts-3">
+    <h2><span class="ord">→</span>Filter</h2>
+    <p>A filter is a gate. It stops the Zap from continuing if a condition isn't met. Use it to avoid wasting tasks on events you don't actually care about.</p>
+    <p>Example: trigger on "new Gmail email" but only continue if the subject contains "Invoice".</p>
+
+    <div class="callout mint">
+      <strong>Money-saver:</strong> Filter steps and Path steps themselves <em>don't consume tasks</em>. Only action steps inside running branches do. Filtering aggressively at step 2 is how power users keep their bill flat.
+    </div>
+
+    <h2><span class="ord">→</span>Paths</h2>
+    <p>Paths are like an if/elif/else: the Zap splits into branches and runs different actions depending on the condition. Up to 10 paths per Zap.</p>
+
+    <pre><span class="c"># Paths example</span>
+<span class="k">trigger</span>: New Typeform submission
+
+<span class="k">path A</span>  →  if budget &gt; $10k     →  notify enterprise sales channel
+<span class="k">path B</span>  →  if budget $1k–$10k   →  notify SMB sales channel
+<span class="k">path C</span>  →  if budget &lt; $1k     →  add to nurture sequence only</pre>
+
+    <p>Filter = "stop or continue." Paths = "go this way or that way." If you're tempted to build two near-identical Zaps that differ in one condition, you probably want Paths instead.</p>
+  </div>
+
+  <!-- Sub 4 -->
+  <div class="sub-panel" id="sub-concepts-4">
+    <h2><span class="ord">→</span>Formatter</h2>
+    <p>Zapier's built-in step for reshaping data: change date formats, split strings, do arithmetic, lowercase text, extract phone numbers, look up in a small table. Use it constantly — apps rarely expect data in the exact shape you have.</p>
+
+    <h2><span class="ord">→</span>Delay</h2>
+    <p>Pause the Zap. "Delay for 2 hours after a signup, then send the follow-up email" or "Delay until next Monday at 9 AM." Great for drip sequences without needing a marketing automation tool.</p>
+
+    <h2><span class="ord">→</span>Schedule</h2>
+    <p>A trigger app that fires on a clock — daily, weekly, monthly, or on cron-style schedules. Combine with any action to build cron jobs without a server. Example: every Friday at 4 PM, summarize the week's Stripe revenue and post it to Slack.</p>
+
+    <h2><span class="ord">→</span>Storage by Zapier</h2>
+    <p>A tiny key-value store. Useful for remembering things between Zap runs ("the last invoice number I processed") without a real database.</p>
+  </div>
+
+  <!-- Sub 5 -->
+  <div class="sub-panel" id="sub-concepts-5">
+    <h2><span class="ord">→</span>Webhooks by Zapier</h2>
+    <p>Two complementary things:</p>
+    <ul class="tight">
+      <li><strong>Catch Hook</strong> — a unique URL Zapier gives you. Any app or script that POSTs to it triggers a Zap. This is your escape hatch when an app has no native Zapier integration but does have webhooks (almost everything).</li>
+      <li><strong>POST / GET / Custom Request</strong> — actions that let your Zap call <em>any</em> HTTP endpoint. So Zapier can also talk to APIs that don't have integrations.</li>
+    </ul>
+
+    <pre><span class="c"># A Catch Hook URL looks like this</span>
+https://hooks.zapier.com/hooks/catch/12345/abcXYZ/
+
+<span class="c"># Any service that POSTs JSON to it triggers your Zap.</span>
+curl -X POST https://hooks.zapier.com/hooks/catch/12345/abcXYZ/ \
+     -H <span class="s">"Content-Type: application/json"</span> \
+     -d <span class="s">'{"customer":"Mira","order_total":42.50}'</span></pre>
+
+    <h2><span class="ord">→</span>Code by Zapier</h2>
+    <p>When even Formatter can't transform your data, drop in a Code step: a small JavaScript or Python function that takes inputs from previous steps and returns outputs. Useful for parsing weird strings, doing math, or calling an SDK.</p>
+
+    <pre><span class="c">// Code step (JavaScript) — extract domain from email</span>
+<span class="k">const</span> email = inputData.email;
+<span class="k">const</span> domain = email.split(<span class="s">"@"</span>)[1];
+<span class="k">return</span> { domain };</pre>
+
+    <div class="callout amber">
+      <strong>Trade-off:</strong> Code steps are powerful but break the "no-code" promise — if your team can't read JavaScript or Python, future-you (or a colleague) won't know what the step does. Comment generously, or push complex transforms into a real backend instead.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     TAB 3 — AI FEATURES
+     ============================================================ -->
+<section class="tab-panel" id="tab-ai">
+  <div class="kicker">Tab 03</div>
+  <h1 class="page-title">Zapier's AI stack — <em>seven products, one bundle</em>.</h1>
+  <p class="lede">Zapier is no longer just "Zaps." Over the past two years it has built a layered AI platform that sits on top of its connector library. As of 2026, paid plans include seven integrated products. Here's what each one actually does.</p>
+
+  <div class="sub-tabs">
+    <button class="sub-tab-btn active" data-sub="ai-1">Agents</button>
+    <button class="sub-tab-btn"        data-sub="ai-2">Copilot</button>
+    <button class="sub-tab-btn"        data-sub="ai-3">Tables &amp; Interfaces</button>
+    <button class="sub-tab-btn"        data-sub="ai-4">Canvas &amp; Chatbots</button>
+    <button class="sub-tab-btn"        data-sub="ai-5">AI Actions</button>
+  </div>
+
+  <!-- AI Sub 1 -->
+  <div class="sub-panel active" id="sub-ai-1">
+    <h2><span class="ord">→</span>Zapier Agents</h2>
+    <p>An <strong>Agent</strong> is an LLM with three things attached: instructions ("you are a customer support triager…"), access to specific Zapier-connected apps as tools (Gmail, HubSpot, Slack…), and optionally a knowledge base. Unlike a Zap — which is rigid, "if X then Y" — an Agent decides <em>which</em> tools to use, in what order, based on what just happened.</p>
+
+    <div class="grid-2">
+      <div class="card tinted">
+        <h3>Zap vs Agent — when to use which</h3>
+        <p><strong>Zap:</strong> the path is fixed. "Every new Stripe charge → update HubSpot" never varies.</p>
+        <p><strong>Agent:</strong> the path depends on content. "Read this inbound email, decide if it's a refund, complaint, or feature request, and route appropriately" needs interpretation.</p>
+      </div>
+      <div class="card tinted">
+        <h3>2026 features</h3>
+        <ul class="tight">
+          <li><strong>AI Guardrails</strong> — content policies and forbidden actions per agent.</li>
+          <li><strong>Bring Your Own Model</strong> — point at OpenAI, Anthropic, or your own deployed model.</li>
+          <li><strong>Persistent memory</strong> — agents can recall prior conversations.</li>
+          <li><strong>9,000+ tools</strong> available out of the box.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Mental model:</strong> a Zap is a railway track. An Agent is a Roomba — same set of rooms (tools), but it decides where to go based on what it sees.
+    </div>
+  </div>
+
+  <!-- AI Sub 2 -->
+  <div class="sub-panel" id="sub-ai-2">
+    <h2><span class="ord">→</span>Copilot</h2>
+    <p>Copilot is the natural-language Zap builder inside the Zap editor. You describe what you want — "when someone fills out our contact form, save them to HubSpot and DM the AE owner in Slack" — and Copilot drafts the Zap, picks the apps, suggests the field mappings, and pre-fills the configuration.</p>
+
+    <p>It doesn't replace understanding the concepts, but it removes 70% of the clicking. You still review and adjust each step.</p>
+
+    <h3>What Copilot is good at</h3>
+    <ul class="tight">
+      <li>First drafts when you know the apps but not where to start.</li>
+      <li>Suggesting filters and formatter steps you'd have forgotten.</li>
+      <li>Renaming steps to be readable ("Send Slack DM to AE" beats "Slack — Send Direct Message").</li>
+    </ul>
+
+    <h3>What it's bad at</h3>
+    <ul class="tight">
+      <li>Complex branching logic — Paths still want a human's hand.</li>
+      <li>Field mapping for unusual schemas (custom Zoho fields, etc.).</li>
+      <li>Choosing the most cost-efficient configuration. It optimises for "works", not "cheap."</li>
+    </ul>
+  </div>
+
+  <!-- AI Sub 3 -->
+  <div class="sub-panel" id="sub-ai-3">
+    <h2><span class="ord">→</span>Tables</h2>
+    <p>Zapier Tables is an "automation-first database" — a spreadsheet-like data store designed to be read from and written to <em>by Zaps</em>. Think Airtable, but built into Zapier so you don't pay for or maintain a second product. Every cell change can be a trigger; every Zap can insert/update rows.</p>
+
+    <p>Use it for: a lightweight CRM, a product catalog, a job queue, a state store for an Agent's memory.</p>
+
+    <h2><span class="ord">→</span>Interfaces</h2>
+    <p>Interfaces is the no-code <em>front-end</em> builder. Drag and drop forms, dashboards, login walls, and pages — all connected to Zaps and Tables. The point is that you can ship an entire internal tool (an intake form that triggers a 9-step Zap, surfaces results in a dashboard, and lets admins approve them) without leaving Zapier.</p>
+
+    <div class="grid-2">
+      <div class="card tinted">
+        <h3>Tables = the database</h3>
+        <p>Your data lives here. Every row can fire a Zap; every Zap can read/write rows. Includes views, formulas, and link fields.</p>
+      </div>
+      <div class="card tinted">
+        <h3>Interfaces = the UI</h3>
+        <p>What humans see. Forms feed into Tables. Dashboards read from Tables. Buttons can launch Zaps on demand. Hosted at a public URL.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Sub 4 -->
+  <div class="sub-panel" id="sub-ai-4">
+    <h2><span class="ord">→</span>Canvas</h2>
+    <p>Canvas is a visual map of your automations. As of 2026 it auto-generates a diagram showing how your Zaps, Tables, Interfaces, Agents, and Chatbots relate. Useful when you have 30+ Zaps and need to onboard a new teammate, or when leadership asks "what does our automation stack actually do?"</p>
+    <p>Newer features: pasted/drag-and-drop images, Folder-level documentation tabs, and editable diagrams.</p>
+
+    <h2><span class="ord">→</span>Chatbots</h2>
+    <p>Customer-facing chat widgets you can drop on your website. The bot is powered by an LLM, trained on URLs and documents you provide, and can hand off to a Zap to perform real actions (book a meeting, create a ticket). Less general-purpose than Agents, more focused on website conversations.</p>
+
+    <h2><span class="ord">→</span>Forms</h2>
+    <p>Light form builder (think a simpler Typeform) whose submissions plug naturally into Zaps. If your form data is destined to flow into a Zap anyway, using Zapier Forms removes a hop.</p>
+  </div>
+
+  <!-- AI Sub 5 -->
+  <div class="sub-panel" id="sub-ai-5">
+    <h2><span class="ord">→</span>AI by Zapier &amp; LLM action steps</h2>
+    <p>Inside any Zap, you can drop in an action step that calls an LLM — OpenAI, Anthropic, Google, or Zapier's hosted "AI by Zapier." This is the everyday way most users use AI in automations: take a piece of text from an earlier step, hand it to an LLM with a prompt, and use the response in a later step.</p>
+
+    <pre><span class="c"># Common pattern: classify inbound emails</span>
+<span class="k">trigger</span>:  Gmail — New email in "Support" label
+<span class="k">action 1</span>: OpenAI — ChatGPT
+            prompt: <span class="s">"Classify this email as one of:
+                     refund, bug, feature_request, other.
+                     Email: {{trigger.body_plain}}"</span>
+<span class="k">action 2</span>: Paths — branch on the classification
+            → refund         → Stripe + Gmail apology
+            → bug            → Linear ticket
+            → feature_request→ Notion "feature ideas" DB
+            → other          → forward to human</pre>
+
+    <div class="callout amber">
+      <strong>Cost reality:</strong> Every LLM call is a separate API charge from the model provider <em>plus</em> a Zapier task. For high-volume Zaps, run a cheap model first to filter, then a smarter model only on the rows that need it.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     TAB 4 — BUILD A ZAP
+     ============================================================ -->
+<section class="tab-panel" id="tab-build">
+  <div class="kicker">Tab 04</div>
+  <h1 class="page-title">From idea to live Zap — <em>the editor, step by step</em>.</h1>
+  <p class="lede">The Zap editor is a single column of stacked steps. You add one step at a time, configure it, test it with real data, then move to the next. Here's the canonical workflow.</p>
+
+  <div class="sub-tabs">
+    <button class="sub-tab-btn active" data-sub="build-1">1. Plan</button>
+    <button class="sub-tab-btn"        data-sub="build-2">2. Configure</button>
+    <button class="sub-tab-btn"        data-sub="build-3">3. Test</button>
+    <button class="sub-tab-btn"        data-sub="build-4">4. Ship &amp; Monitor</button>
+  </div>
+
+  <!-- Build 1 -->
+  <div class="sub-panel active" id="sub-build-1">
+    <h2><span class="ord">→</span>Plan on paper first</h2>
+    <p>The most common Zapier mistake is opening the editor before thinking through the flow. Five minutes with a notebook saves an hour of refactoring.</p>
+
+    <p>Answer these four questions before you click "Create Zap":</p>
+    <ol class="tight">
+      <li><strong>What's the triggering event?</strong> Be specific. Not "new HubSpot record" but "new HubSpot contact whose lifecycle stage just changed to <em>Sales Qualified Lead</em>."</li>
+      <li><strong>What's the final outcome?</strong> What should be true in the world when this Zap finishes? "A row exists in our CRM Notion DB tagged 'SQL' with their email and source."</li>
+      <li><strong>What's the data you need from the trigger?</strong> Just the email? Email + UTM source + company name?</li>
+      <li><strong>What can go wrong?</strong> Duplicate triggers? Missing email field? Person already exists in destination?</li>
+    </ol>
+
+    <div class="callout blue">
+      <strong>Pro move:</strong> Sketch the Zap as "trigger → step 1 → step 2 → …" on paper or in a Notion doc <em>before</em> opening Zapier. Decide where filters go. Decide where you'll need a Formatter. The editor is for execution, not exploration.
+    </div>
+  </div>
+
+  <!-- Build 2 -->
+  <div class="sub-panel" id="sub-build-2">
+    <h2><span class="ord">→</span>Configuring each step</h2>
+    <p>Inside the editor, every step has the same three sections in a sidebar:</p>
+
+    <div class="chain">
+      <div class="chain-step">
+        <div class="step-badge ink">1</div>
+        <div class="chain-body">
+          <div class="meta">Choose app &amp; event</div>
+          <h4>Pick the integration and the specific trigger or action</h4>
+          <p>e.g. Gmail → "New Email Matching Search" — different events on the same app behave very differently. Read the description carefully.</p>
+        </div>
+      </div>
+      <div class="chain-step">
+        <div class="step-badge ink">2</div>
+        <div class="chain-body">
+          <div class="meta">Connect account</div>
+          <h4>OAuth into the app you're connecting</h4>
+          <p>You only do this once per account. Zapier stores the credentials; you can revoke any time. Connect with a service account when possible (a Gmail like <code>zapier@yourdomain.com</code>) rather than a personal account — easier to maintain.</p>
+        </div>
+      </div>
+      <div class="chain-step">
+        <div class="step-badge ink">3</div>
+        <div class="chain-body">
+          <div class="meta">Configure fields</div>
+          <h4>Map data from earlier steps into this step's fields</h4>
+          <p>This is where Zapier's magic lives — the dropdown shows every variable from every previous step, so you can drag the trigger's "email" field into the action's "to" field.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Build 3 -->
+  <div class="sub-panel" id="sub-build-3">
+    <h2><span class="ord">→</span>Test each step with real data</h2>
+    <p>Every step has a "Test" button. Click it. It will:</p>
+    <ul class="tight">
+      <li>For a <strong>trigger</strong>: fetch a recent real event from your account (a real Gmail email, a real Sheet row).</li>
+      <li>For an <strong>action</strong>: actually <em>perform</em> the action with the test data. (Yes — it really sends the Slack message. Use a test channel.)</li>
+    </ul>
+
+    <p>The output of each test becomes the data you can map into later steps. So testing happens <em>incrementally</em>, step by step, top to bottom. Don't try to configure step 5 before testing step 2.</p>
+
+    <div class="callout amber">
+      <strong>Don't skip the test step.</strong> Zapier sometimes returns slightly different field names than the docs imply, especially for less-popular apps. Testing surfaces the actual field names so your mappings work in production.
+    </div>
+  </div>
+
+  <!-- Build 4 -->
+  <div class="sub-panel" id="sub-build-4">
+    <h2><span class="ord">→</span>Publish, name, monitor</h2>
+    <p>When all steps are green:</p>
+    <ol class="tight">
+      <li><strong>Name your Zap clearly.</strong> "[CRM] New SQL → Notion + Slack" beats "My Zap 47". Future-you will thank present-you.</li>
+      <li><strong>Add a description.</strong> A sentence explaining the why. Especially important on team plans.</li>
+      <li><strong>Turn the Zap on.</strong> The toggle in the top-right.</li>
+      <li><strong>Watch the Zap History.</strong> For the first 24–48 hours, check the History tab for any errored runs. Each failure shows the exact step that broke and the error message.</li>
+    </ol>
+
+    <h3>Versioning</h3>
+    <p>Zapier supports drafts. You can edit a live Zap, save it as a draft, and only publish when ready. Don't edit production Zaps in place — clone, edit, test, then swap the trigger.</p>
+
+    <h3>Error handling</h3>
+    <p>On paid plans you can configure Zaps to retry on failure or send you (or a Slack channel) a notification when a Zap errors. Treat this as essential infrastructure for anything customer-facing.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     TAB 5 — A-Z EXAMPLE
+     ============================================================ -->
+<section class="tab-panel" id="tab-example">
+  <div class="kicker">Tab 05 — Full project</div>
+  <h1 class="page-title">Build <em>Mira's Bakehouse</em> — end to end.</h1>
+  <p class="lede">
+    <strong>The fictional project:</strong> Mira runs a small artisan bakery. She takes weekly order requests through a public form on her website, charges customers via Stripe, prepares the orders, and posts customers a receipt + pickup time. She also wants to flag big orders to herself in Slack and keep a tidy weekly summary. Everything below is buildable in Zapier in an afternoon.
+  </p>
+
+  <div class="receipt">
+    <h3>Stack used in this build</h3>
+    <div class="ticket-row"><span class="lbl">Order intake form</span><span class="val">Zapier Forms</span></div>
+    <div class="ticket-row"><span class="lbl">Database</span><span class="val">Zapier Tables</span></div>
+    <div class="ticket-row"><span class="lbl">Payments</span><span class="val">Stripe</span></div>
+    <div class="ticket-row"><span class="lbl">Customer email</span><span class="val">Gmail</span></div>
+    <div class="ticket-row"><span class="lbl">Internal alerts</span><span class="val">Slack</span></div>
+    <div class="ticket-row"><span class="lbl">Classification</span><span class="val">OpenAI (ChatGPT)</span></div>
+    <div class="ticket-row"><span class="lbl">Weekly summary</span><span class="val">Schedule by Zapier + Gmail</span></div>
+    <div class="ticket-row"><span class="lbl">Total Zaps</span><span class="val">4</span></div>
+  </div>
+
+  <p>Click each letter to expand the step. The build is intentionally split into stages so you see the order of operations.</p>
+
+  <div class="az-wrap">
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-letter">A</div>
+        <div class="az-title">Sketch the architecture<span class="sub">Map every actor before opening the editor</span></div>
+        <svg class="az-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="az-body">
+        <p>Mira lists the real-world flow: <em>"A customer fills out my form. I want to charge them, send a confirmation, log it somewhere I can see, and ping myself for big orders. On Sunday I want a recap of the week."</em> From this she identifies four distinct flows:</p>
+        <ol class="tight">
+          <li><strong>Order intake Zap</strong> — form → table + Stripe charge + email + Slack alert.</li>
+          <li><strong>Order fulfilment Zap</strong> — when the row is marked "ready" in Tables → email customer with pickup time.</li>
+          <li><strong>VIP triage Zap</strong> — when an order &gt; $80, use an Agent to write a personalized note.</li>
+          <li><strong>Weekly recap Zap</strong> — every Sunday 6 PM, summarise the week and email Mira.</li>
+        </ol>
+        <p>Splitting into four Zaps (rather than one giant 30-step Zap) keeps each one debuggable and the task usage transparent.</p>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-letter">B</div>
+        <div class="az-title">Build the Tables schema<span class="sub">Your source of truth before any Zap is wired</span></div>
+        <svg class="az-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="az-body">
+        <p>In Zapier Tables, Mira creates a single table called <code>Orders</code> with these fields:</p>
+        <pre><span class="c"># Orders table schema</span>
+order_id          (Auto-increment number, primary)
+customer_name     (Text)
+customer_email    (Email)
+items             (Long text)
+total_usd         (Number, currency)
+status            (Single-select: <span class="s">"new"</span> | <span class="s">"paid"</span> | <span class="s">"ready"</span> | <span class="s">"complete"</span>)
+pickup_time       (Datetime)
+stripe_charge_id  (Text)
+classification    (Single-select: <span class="s">"regular"</span> | <span class="s">"vip"</span> | <span class="s">"flagged"</span>)
+created_at        (Datetime, auto)</pre>
+        <p>Designing the schema first means every later Zap can just "save to Orders" without ambiguity. <strong>Treat your Table like a database, not a spreadsheet.</strong></p>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-letter">C</div>
+        <div class="az-title">Create the public intake form<span class="sub">Zapier Forms wired into the table</span></div>
+        <svg class="az-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="az-body">
+        <p>Mira uses Zapier Forms (built into her plan) to build a 5-field form: name, email, items, requested pickup day, and notes. It auto-publishes at a public URL she can embed in her website.</p>
+        <p>Because she's using Zapier's own form, the submission becomes an instant trigger — no polling delay.</p>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-letter">D</div>
+        <div class="az-title">Zap #1 — Order intake (the workhorse)<span class="sub">Form → Stripe → Tables → Gmail → Slack</span></div>
+        <svg class="az-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="az-body">
+        <p>The 6-step Zap that runs every time a customer submits the form:</p>
+        <div class="chain">
+          <div class="chain-step">
+            <div class="step-badge orange">⚡</div>
+            <div class="chain-body"><div class="meta">Trigger · Zapier Forms</div><h4>New form submission</h4></div>
+          </div>
+          <div class="chain-step">
+            <div class="step-badge">2</div>
+            <div class="chain-body"><div class="meta">Action · Formatter</div><h4>Calculate total from selected items</h4><p>Uses a small lookup table inside Formatter to map "Sourdough loaf → 8.50", "Cinnamon roll → 4", etc., then sums.</p></div>
+          </div>
+          <div class="chain-step">
+            <div class="step-badge">3</div>
+            <div class="chain-body"><div class="meta">Action · Stripe</div><h4>Create a payment link for the total</h4><p>Returns a URL that Mira can email the customer to complete payment.</p></div>
+          </div>
+          <div class="chain-step">
+            <div class="step-badge">4</div>
+            <div class="chain-body"><div class="meta">Action · Zapier Tables</div><h4>Insert row in <code>Orders</code></h4><p>status = "new", classification empty (Zap #3 will fill it).</p></div>
+          </div>
+          <div class="chain-step">
+            <div class="step-badge">5</div>
+            <div class="chain-body"><div class="meta">Action · Gmail</div><h4>Send "We got your order" email</h4><p>Contains the Stripe payment link and the order summary.</p></div>
+          </div>
+          <div class="chain-step">
+            <div class="step-badge mint">6</div>
+            <div class="chain-body"><div class="meta">Action · Slack</div><h4>Post to #orders</h4><p>"New order from {{customer_name}} — ${{total_usd}}."</p></div>
+          </div>
+        </div>
+        <p><strong>Task usage:</strong> 5 action steps = 5 tasks per order. (The trigger is free.)</p>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-letter">E</div>
+        <div class="az-title">Zap #2 — Payment confirmation listener<span class="sub">Stripe webhook → flip the row to "paid"</span></div>
+        <svg class="az-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="az-body">
+        <p>Triggered when Stripe reports <code>charge.succeeded</code>. The Zap:</p>
+        <ol class="tight">
+          <li>Looks up the Orders row by <code>stripe_charge_id</code> (Tables → Find Row).</li>
+          <li>Updates the row's status to <code>paid</code> (Tables → Update Row).</li>
+          <li>Sends a brief "Payment received — see you at pickup!" email (Gmail).</li>
+        </ol>
+        <p>3 action steps per payment. This Zap also doubles as Mira's bookkeeping — every paid row in Tables is a row of real revenue.</p>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-letter">F</div>
+        <div class="az-title">Zap #3 — VIP triage with an Agent<span class="sub">Filter → Agent → personalised email</span></div>
+        <svg class="az-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="az-body">
+        <p>This Zap watches the Orders table for new rows over $80. Instead of sending a templated email, it asks a Zapier Agent to write a short personal note thanking the customer, optionally referencing their order history if they've ordered before.</p>
+        <pre><span class="c"># The Agent's brief</span>
+You are Mira, owner of Mira's Bakehouse.
+Write a 3-sentence personal thank-you to a customer
+who just placed an order &gt; $80.
+
+If their email appears in the Orders table more than
+once, mention you remember them.
+
+Tools available:
+  - Zapier Tables: Search rows in "Orders"
+  - Gmail: Send email
+
+Style: warm, brief, no emoji, sign as "Mira".</pre>
+        <p><strong>Why an Agent and not just a Zap?</strong> Because the email content varies based on whether they're a returning customer — and that's a judgment the Agent makes by looking up their history. A regular Zap can't do that conditional content shaping as elegantly.</p>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-letter">G</div>
+        <div class="az-title">Add error handling and a filter<span class="sub">Stop bad data and surface failures</span></div>
+        <svg class="az-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="az-body">
+        <p>Mira adds a Filter as step 2 of Zap #1: <em>"only continue if customer_email contains '@'"</em>. This catches typos that would otherwise create broken rows and waste tasks downstream.</p>
+        <p>She also enables Zapier's built-in error notifications (Settings → Error notifications → Send to Slack #zap-errors) so any failed run pings her instead of dying silently.</p>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-letter">H</div>
+        <div class="az-title">Zap #4 — Weekly recap<span class="sub">Schedule trigger + AI summary</span></div>
+        <svg class="az-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="az-body">
+        <p>Every Sunday at 6 PM:</p>
+        <ol class="tight">
+          <li><strong>Schedule by Zapier</strong> fires (weekly, Sunday, 18:00).</li>
+          <li><strong>Tables → Find Rows</strong> returns all Orders rows where <code>created_at &gt;= last_7_days</code>.</li>
+          <li><strong>Formatter</strong> sums <code>total_usd</code> and counts rows.</li>
+          <li><strong>OpenAI</strong> turns the raw data into a short 4-bullet summary: total revenue, top item, busiest day, anything unusual.</li>
+          <li><strong>Gmail</strong> sends the summary to Mira's personal email.</li>
+        </ol>
+        <p>This Zap exists purely to give Mira a moment of "how did the week go?" without opening a dashboard.</p>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-letter">I</div>
+        <div class="az-title">Test everything with realistic data<span class="sub">Don't ship on synthetic test rows</span></div>
+        <svg class="az-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="az-body">
+        <p>Mira submits the form herself with a $1 test item, watches Slack ping, pays the Stripe payment link, confirms the row flips to "paid", then deletes the test row. She also submits an "$85 dummy order" to verify the VIP agent triggers.</p>
+        <p>She runs each Zap's <strong>Zap History</strong> tab and reviews the full trace — input + output of every step. Anything yellow (warning) or red (error) gets fixed before she enables the Zaps publicly.</p>
+      </div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-letter">J</div>
+        <div class="az-title">Ship, monitor, and budget tasks<span class="sub">Turn it all on and watch the meter</span></div>
+        <svg class="az-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+      <div class="az-body">
+        <p>Final ship: all four Zaps switched on, the form embedded on her site, and a Canvas diagram generated to document the system.</p>
+        <p><strong>Task budget — estimating monthly cost:</strong></p>
+        <table>
+          <thead><tr><th>Zap</th><th>Tasks/run</th><th>Runs/month</th><th>Total tasks</th></tr></thead>
+          <tbody>
+            <tr><td>#1 Order intake</td><td>5</td><td>120 orders</td><td>600</td></tr>
+            <tr><td>#2 Payment confirmation</td><td>3</td><td>120</td><td>360</td></tr>
+            <tr><td>#3 VIP triage (Agent)</td><td>≈6</td><td>20</td><td>120</td></tr>
+            <tr><td>#4 Weekly recap</td><td>4</td><td>4</td><td>16</td></tr>
+            <tr><td colspan="3"><strong>Monthly total</strong></td><td><strong>~1,100 tasks</strong></td></tr>
+          </tbody>
+        </table>
+        <p>That fits inside Zapier's Professional plan (2,000 tasks at $49/mo on annual billing) with headroom. If orders 3x, Mira moves to a higher tier — but she'd also know exactly why.</p>
+        <div class="callout mint">
+          <strong>What Mira just built:</strong> a fully automated order system in 4 Zaps, ~1,100 tasks/month, zero code, and zero servers. She's the only "engineer." That's the Zapier value proposition in one example.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     TAB 6 — PRICING & TASKS
+     ============================================================ -->
+<section class="tab-panel" id="tab-pricing">
+  <div class="kicker">Tab 06</div>
+  <h1 class="page-title">Pricing &amp; the <em>task economy</em>.</h1>
+  <p class="lede">Zapier's pricing is task-based, not workflow-based. Understanding what counts (and what doesn't) is the difference between a $30/mo bill and a $300/mo bill for the same Zaps.</p>
+
+  <h2><span class="ord">→</span>What is a "task"?</h2>
+  <p>A task is one successful <strong>action step</strong> in a Zap run. Specifically:</p>
+  <div class="grid-2">
+    <div class="card tinted">
+      <h3 style="color: var(--mint)">✓ Counts as a task</h3>
+      <ul class="tight">
+        <li>Every successful action step.</li>
+        <li>One per row in "Looping" steps (10 rows = 10 tasks).</li>
+        <li>Each AI/LLM call is a task (and an external API charge).</li>
+      </ul>
+    </div>
+    <div class="card tinted">
+      <h3 style="color: var(--orange)">✗ Does NOT count</h3>
+      <ul class="tight">
+        <li>The trigger step.</li>
+        <li>Filter steps (whether they pass or block).</li>
+        <li>Path "condition" steps themselves (only actions inside the running branch count).</li>
+        <li>Failed action steps that error out.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2><span class="ord">→</span>Current plans (2026)</h2>
+  <table>
+    <thead><tr><th>Plan</th><th>Price</th><th>Tasks/mo</th><th>Key limits</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Free</strong></td>
+        <td><span class="price">$0</span></td>
+        <td>100</td>
+        <td>5 single-step Zaps only · 15-minute update interval · no premium apps · evaluation only</td>
+      </tr>
+      <tr>
+        <td><strong>Professional</strong></td>
+        <td><span class="price">$29.99/mo</span></td>
+        <td>750 (entry)</td>
+        <td>Multi-step Zaps · unlimited Zaps · premium apps · 2-minute update interval · Paths, Filters, Formatter</td>
+      </tr>
+      <tr>
+        <td><strong>Professional (annual)</strong></td>
+        <td><span class="price">~$49/mo</span></td>
+        <td>2,000</td>
+        <td>Same as above, scaled. Most solo operators land here.</td>
+      </tr>
+      <tr>
+        <td><strong>Team</strong></td>
+        <td><span class="price">$103.50/mo</span></td>
+        <td>2,000</td>
+        <td>Shared workspaces · shared app connections · folder permissions · SAML SSO add-on · multiple users</td>
+      </tr>
+      <tr>
+        <td><strong>Enterprise</strong></td>
+        <td><span class="price">$799+/mo</span></td>
+        <td>50,000+</td>
+        <td>Custom contract · SAML SSO included · audit logs · advanced governance · dedicated CSM · Canvas Central admin</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="color: var(--muted); font-size: 13px;">Prices reflect publicly listed rates as of early 2026 and may have changed. The Professional tier scales — bigger task allotments cost more.</p>
+
+  <h2><span class="ord">→</span>How to keep your bill predictable</h2>
+  <div class="chain">
+    <div class="chain-step">
+      <div class="step-badge orange">$</div>
+      <div class="chain-body"><div class="meta">Tactic 1</div><h4>Filter as early as possible</h4><p>Filter step at position 2 costs 0 tasks but prevents the 5 downstream actions from running on irrelevant events.</p></div>
+    </div>
+    <div class="chain-step">
+      <div class="step-badge orange">$</div>
+      <div class="chain-body"><div class="meta">Tactic 2</div><h4>Combine actions where possible</h4><p>Some apps offer "create or update" in a single action vs. "search then create OR update" in two. The combined version costs one task instead of two.</p></div>
+    </div>
+    <div class="chain-step">
+      <div class="step-badge orange">$</div>
+      <div class="chain-body"><div class="meta">Tactic 3</div><h4>Cache via Tables, don't re-query</h4><p>If you reference the same external data many times in a day, store it in Zapier Tables once daily instead of looking it up every Zap run.</p></div>
+    </div>
+    <div class="chain-step">
+      <div class="step-badge orange">$</div>
+      <div class="chain-body"><div class="meta">Tactic 4</div><h4>Monitor at the Zap level</h4><p>The Zap History tab shows task counts per run per Zap. Sort by total tasks descending — your top 3 Zaps usually account for 70%+ of all task usage.</p></div>
+    </div>
+  </div>
+
+  <div class="callout amber">
+    <strong>Pricing gotcha #1 — Looping.</strong> A "loop through items" step charges one task per iteration. If you loop through 500 Shopify line items per order, that's 500 tasks for one Zap run.
+  </div>
+  <div class="callout amber">
+    <strong>Pricing gotcha #2 — AI tasks plus LLM bills.</strong> An OpenAI step costs 1 Zapier task <em>and</em> incurs an API charge from OpenAI. Big Zaps that fire LLMs on every event can run up real money fast on both sides.
+  </div>
+</section>
+
+<!-- ============================================================
+     TAB 7 — vs ALTERNATIVES
+     ============================================================ -->
+<section class="tab-panel" id="tab-compare">
+  <div class="kicker">Tab 07</div>
+  <h1 class="page-title">Zapier vs <em>Make · n8n · Power Automate</em>.</h1>
+  <p class="lede">Each of these tools is genuinely good at something different. The honest answer to "which should I pick?" depends on your skillset, your volume, and your data-residency constraints. Here's the comparison.</p>
+
+  <table>
+    <thead><tr><th>Dimension</th><th>Zapier</th><th>Make</th><th>n8n</th><th>Power Automate</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Best for</strong></td>
+        <td>Non-technical teams, ops, founders</td>
+        <td>Visual thinkers, mid-complexity scenarios</td>
+        <td>Developers, regulated industries, self-hosted</td>
+        <td>Microsoft 365 / Dynamics shops</td>
+      </tr>
+      <tr>
+        <td><strong>UI style</strong></td>
+        <td>Linear top-down list of steps</td>
+        <td>Visual canvas (node graph)</td>
+        <td>Visual node graph (closer to code feel)</td>
+        <td>Flow-chart style inside MS Power Platform</td>
+      </tr>
+      <tr>
+        <td><strong>Apps</strong></td>
+        <td>9,000+</td>
+        <td>2,000+</td>
+        <td>1,000+ (plus arbitrary HTTP and code)</td>
+        <td>1,000+ (deep MS ecosystem)</td>
+      </tr>
+      <tr>
+        <td><strong>Pricing model</strong></td>
+        <td>Per task (each action)</td>
+        <td>Per operation (each step)</td>
+        <td>Per execution (whole workflow run) or self-host free</td>
+        <td>Per user / per flow, bundled with M365</td>
+      </tr>
+      <tr>
+        <td><strong>Self-host?</strong></td>
+        <td>No (cloud only)</td>
+        <td>No (cloud only)</td>
+        <td>Yes (open source)</td>
+        <td>No (Microsoft cloud)</td>
+      </tr>
+      <tr>
+        <td><strong>AI agents</strong></td>
+        <td>Zapier Agents, Copilot, Chatbots</td>
+        <td>Maia AI assistant + Make AI Agents</td>
+        <td>LangChain-native, 70+ AI nodes</td>
+        <td>Microsoft Copilot agents</td>
+      </tr>
+      <tr>
+        <td><strong>Learning curve</strong></td>
+        <td>Easiest</td>
+        <td>Moderate</td>
+        <td>Steepest</td>
+        <td>Moderate (if you already know MS)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2><span class="ord">→</span>When Zapier wins</h2>
+  <ul class="tight">
+    <li>You're a non-developer and need to ship automations in hours, not weeks.</li>
+    <li>Your stack is varied SaaS (Stripe, HubSpot, Notion, Slack, Gmail) — Zapier's app library is by far the deepest.</li>
+    <li>Volume is moderate (under ~10,000 tasks/month) so per-task pricing stays cheap.</li>
+    <li>You want first-party AI Agents without rolling your own.</li>
+  </ul>
+
+  <h2><span class="ord">→</span>When Make wins</h2>
+  <p>Make's visual canvas is genuinely better for understanding a complex 20-step scenario at a glance. Their per-operation pricing is also cheaper for very heavy workflows. If you find yourself zooming in and out of giant Zaps and losing the plot, try Make.</p>
+
+  <h2><span class="ord">→</span>When n8n wins</h2>
+  <p>You're a developer or you work in healthcare/finance/government and your data <em>cannot</em> leave your infrastructure. n8n's self-hosted option is genuinely free (open-source), and the LangChain integration in 2026 makes it the most powerful for custom AI agent workflows. <strong>But it requires you to host and maintain it.</strong> See guide #07 in this series for a deep dive.</p>
+
+  <h2><span class="ord">→</span>When Power Automate wins</h2>
+  <p>Your company is Microsoft-first — Outlook, Teams, SharePoint, Dynamics, Excel — and Power Automate is already included in your M365 license. The integrations with the MS ecosystem are deeper than anyone else's. For non-MS SaaS, however, the experience is rougher than Zapier.</p>
+
+  <div class="callout blue">
+    <strong>Honest summary:</strong> If you have to ship something useful by next Friday and you don't write code, pick Zapier. If you're going to run 100,000+ events a month, or you need self-hosting, pick n8n. Make and Power Automate are excellent for their specific niches but neither has Zapier's app coverage or n8n's flexibility.
+  </div>
+</section>
+
+<!-- ============================================================
+     TAB 8 — BEST PRACTICES
+     ============================================================ -->
+<section class="tab-panel" id="tab-best">
+  <div class="kicker">Tab 08</div>
+  <h1 class="page-title">Habits of people whose Zaps <em>don't break</em>.</h1>
+  <p class="lede">Zapier rewards a small set of disciplined habits. None are technically required. All of them save you from late-night debugging.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <span class="pill orange">Habit 01</span>
+      <h3>Name every Zap as a sentence</h3>
+      <p>"[CRM] When new SQL lifecycle → create Notion row + DM AE in Slack." Three months from now, you'll know what a Zap does without opening it.</p>
+    </div>
+    <div class="card">
+      <span class="pill orange">Habit 02</span>
+      <h3>Use folders aggressively</h3>
+      <p>Folders by <em>function</em>, not by app. e.g. "Sales", "Billing", "Onboarding". When a Zap is in a folder, debugging starts with the right slice of your stack.</p>
+    </div>
+    <div class="card">
+      <span class="pill orange">Habit 03</span>
+      <h3>One Zap = one job</h3>
+      <p>Resist the urge to build a 30-step monster. Split into 3 Zaps with Tables or Webhooks linking them. Each Zap stays under 10 steps. Failures are localised.</p>
+    </div>
+    <div class="card">
+      <span class="pill orange">Habit 04</span>
+      <h3>Use a service account for OAuth</h3>
+      <p>Don't connect Zapier with your personal Gmail. Create <code>zapier@yourdomain.com</code>. When the team changes, the Zaps don't break.</p>
+    </div>
+    <div class="card">
+      <span class="pill orange">Habit 05</span>
+      <h3>Add a "kill switch"</h3>
+      <p>Put a Filter at step 2 that checks a global toggle in Tables or Storage. Set it to false and every Zap stops. Saves you in incidents.</p>
+    </div>
+    <div class="card">
+      <span class="pill orange">Habit 06</span>
+      <h3>Document why, not just what</h3>
+      <p>In the Zap description, note <em>why</em> the Zap exists and who asked for it. The "what" is visible in the steps; the "why" disappears with people.</p>
+    </div>
+    <div class="card">
+      <span class="pill orange">Habit 07</span>
+      <h3>Test changes on a clone</h3>
+      <p>Never edit a production Zap live. Duplicate it, edit the clone, test the clone, then disable the original and enable the clone. Roll back instantly if needed.</p>
+    </div>
+    <div class="card">
+      <span class="pill orange">Habit 08</span>
+      <h3>Watch the History for the first week</h3>
+      <p>After any meaningful change, check the Zap History daily for a week. Edge-case failures show up in the first few runs almost always.</p>
+    </div>
+  </div>
+
+  <h2><span class="ord">→</span>Common pitfalls</h2>
+  <div class="callout amber">
+    <strong>Pitfall — silent OAuth expiry.</strong> Some apps' tokens expire monthly. Zapier emails you when a connection fails, but the Zap stays "on" but broken. Treat the email as a P1 alert.
+  </div>
+  <div class="callout amber">
+    <strong>Pitfall — runaway loops.</strong> Two Zaps that trigger each other (Zap A writes to a Sheet that triggers Zap B that writes back to the Sheet…) can chew thousands of tasks before you notice. Always ask: "could this trigger itself?"
+  </div>
+  <div class="callout amber">
+    <strong>Pitfall — assuming polling is real-time.</strong> On the Professional plan, polling triggers run every 2 minutes. On Free, every 15 minutes. If your workflow needs sub-minute latency, you need an instant trigger (webhook) or a different tool.
+  </div>
+
+  <h2><span class="ord">→</span>When NOT to use Zapier</h2>
+  <p>This guide is pro-Zapier, but honesty matters more than evangelism. Don't reach for Zapier when:</p>
+  <ul class="tight">
+    <li><strong>You need millisecond latency.</strong> Even instant Zaps add hundreds of milliseconds. Build directly with webhooks and your own backend.</li>
+    <li><strong>You'll run millions of events per month.</strong> The task-based pricing breaks. Look at n8n, custom code, or a queue-based architecture.</li>
+    <li><strong>Strict data residency or compliance.</strong> Your data passing through a US-based SaaS may violate your contract. Self-host n8n.</li>
+    <li><strong>The logic is genuinely complex (deep branching, long-running, stateful).</strong> You'll fight Zapier's linear model. Write a small service instead.</li>
+  </ul>
+
+  <div class="callout mint">
+    <strong>Closing thought:</strong> The best Zapier users treat their automations like real software. They name things well, they monitor, they version, they document. The tool rewards discipline more than cleverness.
+  </div>
+</section>
+
+<footer>
+  AI Learning Series · Guide 08 · The Zapier Guide · Built as a single self-contained HTML file
+</footer>
+
+</main>
+
+<script>
+  /* Tab switching */
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const panel = document.getElementById('tab-' + id);
+    const btn   = document.querySelector('.tab-btn[data-tab="' + id + '"]');
+    if (panel) panel.classList.add('active');
+    if (btn)   btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* Sub-tab switching (scoped to whichever sub-tabs the button lives in) */
+  function switchSub(id) {
+    const btn   = document.querySelector('.sub-tab-btn[data-sub="' + id + '"]');
+    if (!btn) return;
+    const group = btn.closest('.tab-panel');
+    if (!group) return;
+    group.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+    group.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+    const panel = group.querySelector('#sub-' + id);
+    if (panel) panel.classList.add('active');
+    btn.classList.add('active');
+  }
+
+  /* Accordion */
+  function toggleAZ(headEl) {
+    const item = headEl.parentElement;
+    item.classList.toggle('open');
+  }
+
+  /* Wire up buttons */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  document.querySelectorAll('.sub-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchSub(btn.dataset.sub));
+  });
+</script>
+
+</body>
+</html>
